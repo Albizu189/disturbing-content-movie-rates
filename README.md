@@ -42,7 +42,7 @@ Open the notebook:
 1. Select **Runtime → Run all**.
 2. Keep `N_PERMUTATIONS = 9999` for the confirmatory run. Use `999` only to test the workflow.
 3. The notebook displays dataset flow, eligibility, descriptive statistics, and hypothesis tests. It then saves figures and offers a ZIP of aggregate outputs.
-4. To compile the report in Colab, set `COMPILE_REPORT = True` in the optional report cell. This installs Tectonic through `apt` and uses the generated result tables.
+4. To compile the report in Colab, set `COMPILE_REPORT = True` in the optional report cell. This downloads Tectonic through its official prebuilt-binary installer and uses the generated result tables.
 
 The MovieLens ZIP is approximately 250 MB before extraction. Hugging Face supplies `ddd_dict.pkl`. If Hugging Face is unreachable, follow the manual-upload cell or place the official file at `data/raw/ddd_dict.pkl`.
 
