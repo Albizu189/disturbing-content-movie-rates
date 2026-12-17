@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Albizu-Campos
     given-names: Sofía
-repository-code: https://github.com/Albizu189/ml-ddd-sexual-violence-ratings
+repository-code: https://github.com/Albizu189/disturbing-content-movie-rates
 version: 1.0.0
 date-released: 2026-12-17
 license: MIT
