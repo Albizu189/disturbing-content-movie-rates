@@ -1,0 +1,155 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!35!black,citecolor=blue!35!black,urlcolor=blue!35!black]{hyperref}
+
+\newif\ifresults
+\IfFileExists{generated/hypothesis_tests.tex}{\resultstrue}{}
+
+\title{Sexual-Assault and Onscreen-Rape Warnings\\in Relation to MovieLens Ratings}
+\author{Sofía Albizu-Campos}
+\date{17 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We estimate the association between two Does the Dog Die content warnings and MovieLens ratings in the ML--DDD sampling frame. The exposures are sexual assault and rape depicted onscreen. Ratings are averaged separately over all MovieLens users and over an experienced-audience proxy defined by the upper decile of user rating counts. For each exposure--audience pair, the estimand is the covariate-adjusted difference between Clear Yes and Clear No films. Release year and multi-label genre enter as covariates. Primary inference uses Freedman--Lane residual permutations. HC3 robust $t$ inference is secondary. Holm's procedure controls the familywise error rate over four tests at $0.05$. The analysis is associational and the experienced-user subset is not a professional critic sample.
+\end{abstract}
+
+\section{Data and sampling frame}
+
+ML--DDD links MovieLens 25M ratings to community content warnings from Does the Dog Die \cite{kovacs2025datasets,harper2015movielens,ddd2026}. The sampling frame consists of films retained by the ML--DDD alternating user and film filters. The implementation reproduces the three filtering passes and the strict upstream voting rule. For warning $w$ and film $i$, let $y_{iw}$ and $n_{iw}$ be the numbers of yes and no votes. The warning status is
+\begin{equation}
+A_{iw}=\begin{cases}
+1, & y_{iw}>0.75(y_{iw}+n_{iw}),\\
+0, & n_{iw}>0.75(y_{iw}+n_{iw}),\\
+\text{unresolved}, & \text{otherwise}.
+\end{cases}
+\label{eq:warning}
+\end{equation}
+Clear Yes and Clear No films enter the corresponding comparison. Unclear films, films without votes, and films missing the warning are excluded from that comparison. They remain in the sampling-frame descriptives. No additional content annotation is introduced.
+
+The warning strings are \emph{Is someone sexually assaulted} and \emph{Is someone raped onscreen}. The first warning is broader than the second. Neither warning identifies the victim's demographic group.
+
+For user $u$, let $N_u$ be the number of ratings retained in ML--DDD and let $Q_{0.90}$ be the empirical $0.90$ quantile of $N_u$, computed with the lower empirical quantile convention. The experienced-audience indicator is
+\begin{equation}
+E_u=\mathbf{1}\{N_u\geq Q_{0.90}\}.
+\end{equation}
+Users with counts at the cutoff are retained. The implementation reports the cutoff and the resulting fraction of experienced users. This group proxies rating experience. It does not measure professional or specialist criticism.
+
+For audience $g\in\{\mathrm{all},\mathrm{exp}\}$, let $\mathcal U_g$ be the corresponding user set and let $n_{ig}$ be the number of ratings of film $i$ by users in $\mathcal U_g$. The outcome is
+\begin{equation}
+\bar R_{ig}=\frac{1}{n_{ig}}\sum_{u\in\mathcal U_{g,i}}R_{ui},
+\label{eq:outcome}
+\end{equation}
+where $\mathcal U_{g,i}$ contains users in audience $g$ who rated film $i$ and $R_{ui}\in[0.5,5]$ is the observed rating. A film enters an audience-specific test when $n_{ig}\geq3$ and its warning status is resolved.
+
+\section{Descriptive analysis}
+
+The data audit reports the number of users, films, and interactions after each filtering pass; warning-status frequencies; missing release years and genres; the experienced-user cutoff; and the number of films available in each test. Rating summaries include the number of films, number of underlying ratings, mean, standard deviation, median, and quartiles of film-level mean ratings. Clear Yes prevalence among resolved films is tabulated by release decade. These tables distinguish sampling-frame coverage from test eligibility.
+
+\section{Adjusted effect and hypotheses}
+
+Each test uses one row per film and equal film weights. For test $j$, the regression is
+\begin{equation}
+\bar R_{ig}=\bm X_i^\top\bm\gamma_j+\tau_j A_{iw}+\varepsilon_{ig},
+\label{eq:model}
+\end{equation}
+where $\bm X_i$ contains an intercept, a six-degree-of-freedom cubic B-spline in release year, a missing-year indicator, and multi-label genre indicators. Release year is median-imputed only for films with the missing-year indicator equal to one. The coefficient $\tau_j$ is measured in stars and compares Clear Yes with Clear No films at fixed values of the adjustment variables.
+
+\begin{table}[ht]
+\centering
+\caption{Confirmatory test family. The fourth test uses the experienced-audience proxy.}
+\label{tab:family}
+\begin{tabular}{clll}
+\toprule
+$j$ & Exposure & Audience & Outcome from Eq.~\eqref{eq:outcome}\\
+\midrule
+1 & Sexual assault & All users & $\bar R_{i,\mathrm{all}}$\\
+2 & Sexual assault & Experienced users & $\bar R_{i,\mathrm{exp}}$\\
+3 & Rape onscreen & All users & $\bar R_{i,\mathrm{all}}$\\
+4 & Rape onscreen & Experienced users & $\bar R_{i,\mathrm{exp}}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For each row of Table~\ref{tab:family}, the two-sided hypotheses are
+\begin{equation}
+H_{0j}:\tau_j=0,
+\qquad
+H_{1j}:\tau_j\neq0,
+\qquad j=1,\ldots,4.
+\label{eq:hypotheses}
+\end{equation}
+A positive estimate is consistent with higher ratings among Clear Yes films. The unadjusted Clear Yes minus Clear No difference is reported beside $\widehat\tau_j$.
+
+\section{Permutation inference}
+
+The primary null distribution is empirical. Let $Z_i=(\bm X_i^\top,A_{iw})^\top$ and fit the reduced regression $\bar R_{ig}=\bm X_i^\top\bm\gamma_{0j}+e_{ig}$. For permutation $b$, draw a permutation $\pi_b$ of film indices and construct
+\begin{equation}
+\bar R_{ig}^{(b)}=\bm X_i^\top\widehat{\bm\gamma}_{0j}+e_{\pi_b(i)g},
+\qquad b=1,\ldots,B,
+\end{equation}
+with $B=9999$. Each permuted outcome is regressed on $Z_i$ using Eq.~\eqref{eq:model}, yielding $\tau_j^{(b)}$ under the Freedman--Lane construction \cite{freedman1983nonstochastic}. The observed statistic is $\widehat\tau_j$. The two-sided and directional $p$-values are
+\begin{align}
+p_j&=\frac{1+\sum_{b=1}^{B}\mathbf 1\{|\tau_j^{(b)}|\geq|\widehat\tau_j|\}}{B+1},\label{eq:ptwo}\\
+p_j^{+}&=\frac{1+\sum_{b=1}^{B}\mathbf 1\{\tau_j^{(b)}\geq\widehat\tau_j\}}{B+1}.\label{eq:pgreater}
+\end{align}
+Equation~\eqref{eq:ptwo} supplies the primary $p$-values and Eq.~\eqref{eq:pgreater} is secondary. The additive one prevents a zero Monte Carlo $p$-value. With $B=9999$, the smallest attainable value is $10^{-4}$. Tests use fixed seeds and identical inputs are reproducible.
+
+Residual permutation requires exchangeability of reduced-model residuals under the null. The ratings were not randomized. The permutation $p$-value therefore tests an observational association under this assumption; it does not create a causal identification strategy.
+
+\section{Robust parametric inference}
+
+The secondary fit uses the HC3 covariance estimator \cite{mackinnon1985hc3}. Write $h_i=Z_i^\top(Z^\top Z)^{-1}Z_i$ for the leverage and $\widehat e_i$ for the full-model residual. The HC3 estimator is
+\begin{equation}
+\widehat V_{HC3}=(Z^\top Z)^{-1}
+\left[\sum_{i=1}^{n}\frac{\widehat e_i^2}{(1-h_i)^2}Z_iZ_i^\top\right]
+(Z^\top Z)^{-1}.
+\label{eq:hc3}
+\end{equation}
+The secondary statistic is $\widehat\tau_j/\sqrt{[\widehat V_{HC3}]_{\tau\tau}}$, referred to a Student $t$ distribution with $n-\operatorname{rank}(Z)$ degrees of freedom. The same reference distribution gives the reported $95\%$ confidence interval. This interval quantifies regression precision; the permutation $p$-value remains primary.
+
+\section{Multiplicity}
+
+Holm's procedure controls the familywise error rate over the four primary $p$-values at $\alpha=0.05$ \cite{holm1979simple}. For ordered values $p_{(1)}\leq\cdots\leq p_{(4)}$, the adjusted values are
+\begin{equation}
+\widetilde p_{(k)}=\max_{\ell\leq k}\min\{1,(4-\ell+1)p_{(\ell)}\}.
+\end{equation}
+Adjusted values are enforced to be monotone. Rejection requires $\widetilde p_j\leq0.05$.
+
+\section{Numerical results}
+
+\ifresults
+Table~\ref{tab:eligibility} gives test-specific sample sizes. Table~\ref{tab:tests} reports unadjusted differences, adjusted effects, confidence intervals, and primary inference.
+\input{generated/eligibility.tex}
+\input{generated/hypothesis_tests.tex}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{../figures/adjusted_effects.pdf}
+\caption{Adjusted Clear Yes minus Clear No coefficients for the four tests. Points are $\widehat\tau_j$ and bars are HC3 $95\%$ confidence intervals. Positive values favor higher ratings for Clear Yes films.}
+\label{fig:effects}
+\end{figure}
+\else
+No numerical estimates are included in this build. Running the analysis creates the eligibility and hypothesis-test tables and the adjusted-effect figure, then inserts them into this section. Data-access failures do not produce substituted or simulated estimates.
+\fi
+
+\section{Interpretation and limitations}
+
+A rejected null in Eq.~\eqref{eq:hypotheses} establishes an adjusted rating association in the selected ML--DDD film set. It does not establish that the content changes ratings. It also does not measure approval of sexual violence. Release-year and genre adjustment leaves other confounders unresolved.
+
+The exposures are crowd-voted film-level warnings. The sexual-assault warning does not identify the victim, and the onscreen-rape warning does not identify the victim or distinguish narrative framing. Excluding unresolved warnings can select films by popularity or voting activity. The experienced-audience tests use rating counts as an experience proxy and cannot be interpreted as tests of professional critics. MovieLens users and films with content-warning votes are not probability samples of general audiences or cinema.
+
+\section{Reproducibility}
+
+The analysis command downloads the upstream artifacts, reproduces the ML--DDD filters, writes input hashes and software versions, generates all tables and figures, and saves permutation null statistics. Raw and derived data remain outside version control. The default seed, sample restrictions, spline dimension, permutation count, and confidence level are fixed in \texttt{config/analysis.yaml}.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}
