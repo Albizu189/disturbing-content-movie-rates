@@ -1,0 +1,30 @@
+# Downloaded and derived data are not redistributed.
+data/raw/
+data/derived/
+!data/README.md
+
+# Generated analysis output.
+results/*
+!results/.gitkeep
+figures/*
+!figures/.gitkeep
+report/generated/*.tex
+report/generated/*.json
+
+# Python and notebooks.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+.venv/
+
+# LaTeX build products, except the delivered PDF.
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.fdb_latexmk
+report/*.fls
+report/*.log
+report/*.out
+report/*.synctex.gz
