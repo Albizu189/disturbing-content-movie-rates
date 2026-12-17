@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+title: "ML–DDD sexual-content warnings and MovieLens audience ratings"
+message: "Cite this repository together with ML–DDD and MovieLens."
+type: software
+authors:
+  - family-names: Albizu-Campos
+    given-names: Sofía
+repository-code: https://github.com/Albizu189/ml-ddd-sexual-violence-ratings
+version: 1.0.0
+date-released: 2026-12-17
+license: MIT
