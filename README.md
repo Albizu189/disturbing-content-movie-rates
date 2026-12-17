@@ -37,7 +37,7 @@ Directional permutation p-values are secondary. HC3 robust standard errors, Stud
 
 Open the notebook:
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Albizu189/ml-ddd-sexual-violence-ratings/blob/main/notebooks/colab_analysis.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Albizu189/disturbing-content-movie-rates/blob/main/notebooks/colab_analysis.ipynb)
 
 1. Select **Runtime → Run all**.
 2. Keep `N_PERMUTATIONS = 9999` for the confirmatory run. Use `999` only to test the workflow.
@@ -49,8 +49,8 @@ The MovieLens ZIP is approximately 250 MB before extraction. Hugging Face suppli
 ## Local execution
 
 ```bash
-git clone https://github.com/Albizu189/ml-ddd-sexual-violence-ratings.git
-cd ml-ddd-sexual-violence-ratings
+git clone https://github.com/Albizu189/disturbing-content-movie-rates.git
+cd disturbing-content-movie-rates
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
